@@ -14,32 +14,34 @@ variables:
   buildPlatform: 'Any CPU'
   buildConfiguration: 'Release'
 
-steps:
-
-- task: DotNetCoreCLI@2
-  displayName: 'restore'
-  inputs:
-    command: 'restore'
-    projects: '**/*.csproj'
-    feedsToUse: 'select'
-
-- task: DotNetCoreCLI@2
-  displayName: 'build'
-  inputs:
-    command: 'build'
-    projects: '**/*.csproj'
-    configuration: $(buildConfiguration)
-
-- task: DotNetCoreCLI@2
-  displayName: 'publish'  
-  inputs:
-    command: 'publish'
-    publishWebProjects: true
-    configuration: $(buildConfiguration)
-    arguments: '--output $(build.ArtifactStagingDirectory)'
-
-- task: PublishBuildArtifacts@1
-  displayName: 'publish artifacts'
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'webapp'
+stages:
+  - stage: build
+    displayName: buildstage
+    jobs:
+      - job: buildjob
+        displayName: 'build job'
+        steps: 
+        - task: DotNetCoreCLI@2
+          displayName: 'restore'
+          inputs:
+            command: 'restore'
+            projects: '**/*.csproj'
+            feedsToUse: 'select'
+        - task: DotNetCoreCLI@2
+          displayName: 'build'
+          inputs:
+            command: 'build'
+            projects: '**/*.csproj'
+            configuration: $(buildConfiguration)
+        - task: DotNetCoreCLI@2
+          displayName: 'publish'  
+          inputs:
+            command: 'publish'
+            publishWebProjects: true
+            configuration: $(buildConfiguration)
+            arguments: '--output $(build.ArtifactStagingDirectory)'
+        - task: PublishBuildArtifacts@1
+          displayName: 'publish artifacts'
+          inputs:
+            PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+            ArtifactName: 'webapp'
