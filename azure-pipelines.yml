@@ -36,7 +36,7 @@ steps:
     command: 'publish'
     publishWebProjects: true
     configuration: $(buildConfiguration)
-    arguments: '--ouput $(build.ArtifactStagingDirectory)'
+    arguments: '--output $(build.ArtifactStagingDirectory)'
 
 - task: PublishBuildArtifacts@1
   displayName: 'publish artifacts'
