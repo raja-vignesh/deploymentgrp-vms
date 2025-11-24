@@ -46,6 +46,7 @@ stages:
             PathtoPublish: '$(Build.ArtifactStagingDirectory)'
             ArtifactName: 'webapp'
         - task: AzureCLI@2
+          displayName: 'create RG'
           inputs:
             azureSubscription: 'Azure subscription 1 (a81f821e-5466-4898-8671-bf41188f39b3)'
             scriptType: 'bash'
@@ -53,11 +54,9 @@ stages:
             inlineScript: 'az group create --n 400 --l eastus'
 
         - task: AzureCLI@2
+          displayName: 'Create Infra'
           inputs:
             azureSubscription: 'Azure subscription 1 (a81f821e-5466-4898-8671-bf41188f39b3)'
             scriptType: 'ps'
             scriptLocation: 'inlineScript'
-            inlineScript: 'new-azresourcegroupdeployment -resourcegroupname 400 -templatefile ''./main.bicep'' -templateparameterfile ''./parameters/parameters.dev.json'''
-            workingDirectory: '$(System.DefaultWorkingDirectory)'
-
-        
+            inlineScript: 'new-azresourcegroupdeployment -resourcegroupname 400 -templatefile $(System.DefaultWorkingDirectory)\deploymentgrop\bicep\main.bicep -templateparameterfile $(System.DefaultWorkingDirectory)\deploymentgrop\bicep\parameters\parameters.dev.json'
