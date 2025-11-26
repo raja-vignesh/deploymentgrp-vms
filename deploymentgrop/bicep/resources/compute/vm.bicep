@@ -193,7 +193,7 @@ resource devOpsAgentExtension 'Microsoft.Compute/virtualMachines/extensions@2022
       }
 
       protectedSettings: {
-        PATToken: 'NYlCBtcyPjUQACo3zRe0DZtZkQVGynTHg2D3h80wSDXkfZs9pdcoJQQJ99BKACAAAAA7FVdDAAASAZDOuwLa'
+        PATToken: 'DECI4ynxiCzrrZigqQWfVecac43huTvEgKj0DpwNhCyZUqOdMoUFJQQJ99BKACAAAAA7FVdDAAASAZDO2vOh'
       }
     }
 
