@@ -73,3 +73,33 @@ stages:
                 --resource-group 400 \
                 --template-file "$(System.DefaultWorkingDirectory)/deploymentgrop/bicep/main.bicep" \
                 --parameters "@$(System.DefaultWorkingDirectory)/deploymentgrop/bicep/parameters/parameters.dev.json"
+
+  - stage: deploy
+    displayName: 'deploy to iis'
+    dependsOn: build
+
+    jobs:
+      - deployment: pooldeployment
+        displayName: 'Pool deployment'
+        environment: staging
+        pool: 
+          deploymentGroup: 'vmgroup'
+        strategy:
+         runOnce:
+          deploy: 
+           steps:
+            - task: DownloadBuildArtifacts@1
+              inputs:
+                buildType: 'current'
+                downloadType: 'single'
+                artifactName: 'webapp'
+                downloadPath: '$(System.ArtifactsDirectory)'
+
+            - task: IISWebAppDeploymentOnMachineGroup@0
+              inputs:
+                WebSiteName: 'default'
+                Package: '$(System.DefaultWorkingDirectory)\**\*.zip'
+                TakeAppOfflineFlag: true
+              
+           
+          
