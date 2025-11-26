@@ -79,15 +79,12 @@ stages:
     dependsOn: build
 
     jobs:
-      - deployment: pooldeployment
+      - job: pooldeployment
         displayName: 'Pool deployment'
-        environment: staging
         pool: 
           deploymentGroup: 'vmgroup'
-        strategy:
-         runOnce:
-          deploy: 
-           steps:
+
+        steps:
             - task: DownloadBuildArtifacts@1
               inputs:
                 buildType: 'current'
