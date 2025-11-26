@@ -1,0 +1,75 @@
+# ASP.NET Core (.NET Framework)
+# Build and test ASP.NET Core projects targeting the full .NET Framework.
+# Add steps that publish symbols, save build artifacts, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/dotnet-core
+
+trigger:
+- master
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  solution: '**/*.sln'
+  buildPlatform: 'Any CPU'
+  buildConfiguration: 'Release'
+
+stages:
+  - stage: build
+    displayName: buildstage
+    jobs:
+      - job: buildjob
+        displayName: 'build job'
+        steps: 
+        - task: DotNetCoreCLI@2
+          displayName: 'restore'
+          inputs:
+            command: 'restore'
+            projects: '**/*.csproj'
+            feedsToUse: 'select'
+        - task: DotNetCoreCLI@2
+          displayName: 'build'
+          inputs:
+            command: 'build'
+            projects: '**/*.csproj'
+            configuration: $(buildConfiguration)
+        - task: DotNetCoreCLI@2
+          displayName: 'publish'  
+          inputs:
+            command: 'publish'
+            publishWebProjects: true
+            configuration: $(buildConfiguration)
+            arguments: '--output $(build.ArtifactStagingDirectory)'
+        - task: PublishBuildArtifacts@1
+          displayName: 'publish artifacts'
+          inputs:
+            PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+            ArtifactName: 'webapp'
+        - task: AzureCLI@2
+          displayName: 'create RG'
+          inputs:
+            azureSubscription: 'Azure subscription 1 (a81f821e-5466-4898-8671-bf41188f39b3)'
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: 'az group create --n 400 --l eastus'
+
+        #- task: AzureCLI@2
+        #  displayName: 'Create Infra'
+        #  inputs:
+        #    azureSubscription: 'Azure subscription 1 (a81f821e-5466-4898-8671-bf41188f39b3)'
+        #    scriptType: 'bash'
+        #    scriptLocation: 'inlineScript'
+        #    inlineScript: | 
+        #      'az deployment group create -g 400 --template-file ''$(System.DefaultWorkingDirectory)\deploymentgrop\bicep\parameters\parameters.dev.json'' --parameters ''$(System.DefaultWorkingDirectory)\deploymentgrop\bicep\parameters\parameters.dev.json'
+
+        - task: AzureCLI@2
+          displayName: 'bicep files - webapp'
+          inputs:
+            azureSubscription: 'Azure subscription 1 (a81f821e-5466-4898-8671-bf41188f39b3)'
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              az deployment group create \
+                --resource-group 400 \
+                --template-file "$(System.DefaultWorkingDirectory)/deploymentgrop/bicep/main.bicep" \
+                --parameters "@$(System.DefaultWorkingDirectory)/deploymentgrop/bicep/parameters/parameters.dev.json"
