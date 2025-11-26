@@ -57,6 +57,7 @@ stages:
           displayName: 'Create Infra'
           inputs:
             azureSubscription: 'Azure subscription 1 (a81f821e-5466-4898-8671-bf41188f39b3)'
-            scriptType: 'ps'
+            scriptType: 'bash'
             scriptLocation: 'inlineScript'
-            inlineScript: 'new-azresourcegroupdeployment -resourcegroupname 400 -templatefile $(System.DefaultWorkingDirectory)\deploymentgrop\bicep\main.bicep -templateparameterfile $(System.DefaultWorkingDirectory)\deploymentgrop\bicep\parameters\parameters.dev.json'
+            inlineScript: | 
+              'az deployment group create -g 400 --template-file ''$(System.DefaultWorkingDirectory)\deploymentgrop\bicep\parameters\parameters.dev.json'' --parameters ''$(System.DefaultWorkingDirectory)\deploymentgrop\bicep\parameters\parameters.dev.json'
