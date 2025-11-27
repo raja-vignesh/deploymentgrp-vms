@@ -77,26 +77,24 @@ stages:
   - stage: deploy
     displayName: 'deploy to iis'
     dependsOn: build
-
     jobs:
-      - job: pooldeployment
-        displayName: 'Pool deployment'
-        pool: 
-          deploymentGroup: 'vmgroup'
-
-        steps:
+      - deployment: deployjob
+        displayName: 'deploy job'
+        pool:
+         name: default
+        environment: vmgroup
+        strategy:
+         runOnce:
+          deploy:
+           steps: 
             - task: DownloadBuildArtifacts@1
               inputs:
                 buildType: 'current'
                 downloadType: 'single'
                 artifactName: 'webapp'
                 downloadPath: '$(System.ArtifactsDirectory)'
-
             - task: IISWebAppDeploymentOnMachineGroup@0
               inputs:
                 WebSiteName: 'default'
                 Package: '$(System.DefaultWorkingDirectory)\**\*.zip'
-                TakeAppOfflineFlag: true
-              
-           
-          
+                          
